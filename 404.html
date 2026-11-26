@@ -10,23 +10,31 @@
   <meta property="og:description" content="Finding the sense in the nonsense">
   <meta property="og:url" content="https://neofauxconceptualism.org/404.html">
   <meta property="og:site_name" content="Neo Faux Conceptualism">
-  <link rel="icon" type="image/png" href="/assets/icon.png">
-  <link rel="stylesheet" href="/assets/site.css">
+  <base href="/">
+  <script>
+    const project = '/neo-faux-conceptualism/';
+    if (location.hostname === 'heyvian.github.io' && location.pathname.startsWith(project)) {
+      document.querySelector('base').href = project;
+    }
+  </script>
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <link rel="stylesheet" href="./assets/site.css">
   <meta name="robots" content="noindex">
   
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
+  <script>document.querySelector('.skip-link').href = location.pathname + location.search + '#content';</script>
   <header class="site-header"><div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="Neo Faux Conceptualism home">
-      <img src="/assets/nfc-mark.png" width="467" height="219" alt="">
+    <a class="brand" href="./" aria-label="Neo Faux Conceptualism home">
+      <img src="./assets/nfc-mark.png" width="467" height="219" alt="">
     </a>
-    <nav aria-label="Main navigation"><a href="/about/">Movement</a><a href="/definitions/">Dictionary</a><a href="/preeminent-works/">Works</a></nav>
+    <nav aria-label="Main navigation"><a href="./about/">Movement</a><a href="./definitions/">Dictionary</a><a href="./preeminent-works/">Works</a></nav>
   </div></header>
-  <main id="content" tabindex="-1"><div class="wrap reading"><h1>Page not found</h1><p><a href="/">Return to Neo Faux Conceptualism</a></p></div></main>
+  <main id="content" tabindex="-1"><div class="wrap reading"><h1>Page not found</h1><p><a href="./">Return to Neo Faux Conceptualism</a></p></div></main>
   <footer class="site-footer"><div class="wrap footer-inner">
-    <div><a href="/">Neo Faux Conceptualism</a><p>Finding the sense in the nonsense</p></div>
-    <nav aria-label="Footer navigation"><a href="/about/">Movement</a><a href="/definitions/">Dictionary</a><a href="/preeminent-works/">Works</a><a href="/lexicon/">On the Lexicon</a></nav>
+    <div><a href="./">Neo Faux Conceptualism</a><p>Finding the sense in the nonsense</p></div>
+    <nav aria-label="Footer navigation"><a href="./about/">Movement</a><a href="./definitions/">Dictionary</a><a href="./preeminent-works/">Works</a><a href="./lexicon/">On the Lexicon</a></nav>
   </div></footer>
   
 </body>
