@@ -1,0 +1,39 @@
+const controls = document.querySelector('[data-search]');
+const input = controls.querySelector('input');
+const count = document.querySelector('[data-count]');
+const empty = document.querySelector('[data-empty]');
+const groups = [...document.querySelectorAll('[data-group]')].map((node) => ({
+  node,
+  link: document.querySelector(`[data-letter-link][href="#${CSS.escape(node.id)}"]`),
+  entries: [...node.querySelectorAll('[data-entry]')].map((entry) => ({
+    entry,
+    text: normalize(entry.textContent + ' ' + entry.dataset.searchText)
+  }))
+}));
+
+function normalize(text) {
+  return text.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase();
+}
+
+function filter() {
+  const tokens = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+  let total = 0;
+  for (const { node, link, entries } of groups) {
+    let visible = 0;
+    for (const { entry, text } of entries) {
+      const match = tokens.every((token) => text.includes(token));
+      entry.hidden = !match;
+      if (match) visible += 1;
+    }
+    node.hidden = !visible;
+    if (link) link.hidden = !visible;
+    total += visible;
+  }
+  count.textContent = `${total} ${total === 1 ? 'entry' : 'entries'}`;
+  empty.hidden = total !== 0;
+}
+
+controls.hidden = false;
+input.value = new URLSearchParams(location.search).get('q') || '';
+input.addEventListener('input', filter);
+filter();
