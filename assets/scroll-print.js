@@ -363,14 +363,15 @@ function paintBlot(ctx, mark, progress) {
   ctx.restore();
 }
 
-function paint(ctx, painting, progress, sheetWidth, opening) {
+function paint(ctx, painting, progress, sheetWidth, opening, compactness) {
   ctx.clearRect(0, 0, sheetWidth, size);
   const { matrix, width, height, x, y } = painting.placement;
   const offsetX = opening ? (opening.x - x) * (1 - progress) : 0;
   const offsetY = opening ? (opening.y - y) * (1 - progress) : 0;
-  const scale = Math.min(1,
+  const fittedScale = Math.min(
     (sheetWidth - 24) / (width + 2 * Math.abs(offsetX)),
-    (size - 24) / (height + 2 * Math.abs(offsetY)));
+    (size - 24 - compactness * 36) / (height + 2 * Math.abs(offsetY)));
+  const scale = Math.min(1, fittedScale) + Math.max(0, fittedScale - 1) * compactness;
   ctx.save();
   ctx.translate(sheetWidth / 2 - (x + offsetX) * scale, size / 2 - (y + offsetY) * scale);
   ctx.scale(scale, scale);
@@ -413,15 +414,22 @@ async function startPainting(spread) {
   let animationFrame = 0;
   let lastProgress = -1;
   let lastHomeTravel = -1;
+  let lastCompactness = -1;
 
   function render() {
     animationFrame = 0;
     const bounds = spread.getBoundingClientRect();
-    if (mobileHome?.matches) {
+    const isMobileHome = mobileHome?.matches;
+    let compactness = 0;
+    if (isMobileHome) {
       const homeTravel = Math.min(Math.max(0, -bounds.top), innerHeight);
+      compactness = motion.matches ? 1 : clamp(homeTravel / (innerHeight / 2));
       if (homeTravel !== lastHomeTravel) {
         document.documentElement.style.setProperty('--home-art-travel', `${homeTravel}px`);
         lastHomeTravel = homeTravel;
+      }
+      if (compactness !== lastCompactness) {
+        document.documentElement.style.setProperty('--home-art-fit', compactness);
       }
     }
     const distance = Math.max(1, bounds.height - innerHeight);
@@ -433,14 +441,15 @@ async function startPainting(spread) {
     const height = Math.round(sheet.clientHeight * density);
     if (!width || !height) return;
     const resized = canvas.width !== width || canvas.height !== height;
-    if (!resized && progress === lastProgress) return;
+    if (!resized && progress === lastProgress && compactness === lastCompactness) return;
     if (resized) {
       canvas.width = width;
       canvas.height = height;
     }
     ctx.setTransform(height / size, 0, 0, height / size, 0, 0);
-    paint(ctx, painting, progress, width / height * size, mobileHome?.matches ? opening : null);
+    paint(ctx, painting, progress, width / height * size, isMobileHome ? opening : null, compactness);
     lastProgress = progress;
+    lastCompactness = compactness;
     canvas.hidden = false;
     fallback.hidden = true;
   }
@@ -459,6 +468,7 @@ async function startPainting(spread) {
   if (mobileHome) {
     mobileHome.addEventListener('change', () => {
       lastProgress = -1;
+      lastCompactness = -1;
       schedule();
     });
   }

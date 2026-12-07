@@ -65,7 +65,10 @@
 }
 
 @media (width < 54rem) {
+  html:has(.home-print) { --art-height: 30svh; }
+
   .home-print .print-sheet {
+    width: min(100%, calc(var(--art-height) * (1 + .5 * var(--home-art-fit, 0))));
     /* Center the sheet in the space still open between the logo and navigation. */
     translate: 0 max(0px, calc((var(--index-gap) - var(--home-art-travel, var(--index-gap))) / 2));
   }
@@ -73,6 +76,6 @@
 
 @media (width < 54rem) and (prefers-reduced-motion: no-preference) {
   html:has(.home-print) {
-    --art-height: max(33svh, calc(54svh - var(--home-art-travel, 0px) * .42));
+    --art-height: max(30svh, calc(54svh - var(--home-art-travel, 0px) * .48));
   }
 }
