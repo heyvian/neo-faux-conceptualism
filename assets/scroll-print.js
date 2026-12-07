@@ -395,12 +395,21 @@ async function startPainting(spread) {
   await fallback.decode().catch(() => {});
   const painting = createPainting(ctx, fallback, variant, sheet.clientWidth / sheet.clientHeight);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileHome = !variant && matchMedia('(width < 54rem)');
   let animationFrame = 0;
   let lastProgress = -1;
+  let lastHomeTravel = -1;
 
   function render() {
     animationFrame = 0;
     const bounds = spread.getBoundingClientRect();
+    if (mobileHome?.matches && !motion.matches) {
+      const homeTravel = Math.min(Math.max(0, -bounds.top), innerHeight / 2);
+      if (homeTravel !== lastHomeTravel) {
+        document.documentElement.style.setProperty('--home-art-travel', `${homeTravel}px`);
+        lastHomeTravel = homeTravel;
+      }
+    }
     const distance = Math.max(1, bounds.height - innerHeight);
     const travel = motion.matches ? 0 : clamp(-bounds.top / distance);
     // Start joining the dictionary studies while the reader is still in the early letters.
@@ -433,6 +442,7 @@ async function startPainting(spread) {
     if (!motion.matches) schedule();
   }, { passive: true });
   motion.addEventListener('change', schedule);
+  if (mobileHome) mobileHome.addEventListener('change', schedule);
   render();
 }
 

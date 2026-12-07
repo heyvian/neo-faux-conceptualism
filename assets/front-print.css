@@ -63,3 +63,9 @@
 @media (max-width: 54rem) {
   .front-print .print-content { width: auto; margin-inline: var(--page-edge); }
 }
+
+@media (width < 54rem) and (prefers-reduced-motion: no-preference) {
+  html:has(.home-print) {
+    --art-height: max(33svh, calc(54svh - var(--home-art-travel, 0px) * .42));
+  }
+}
