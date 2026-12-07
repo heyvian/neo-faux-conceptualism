@@ -8,7 +8,7 @@
   z-index: -1;
   inset: 0;
   overflow: clip;
-  color: rgb(37 34 53 / .135);
+  color: rgb(37 34 53 / .075);
   font: 400 clamp(.75rem, 1vw, .875rem)/1.35 var(--mono);
   letter-spacing: .045em;
   pointer-events: none;

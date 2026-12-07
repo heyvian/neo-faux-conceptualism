@@ -48,7 +48,7 @@ jobs:
           git archive "$site_commit" -- index.html 404.html robots.txt sitemap.xml assets \
             about definition definitions lexicon preeminent-works category author 2025 | tar -x -C "$release"
 
-      - name: Upload and verify the live site
+      - name: Upload to DreamHost
         env:
           DREAMHOST_SFTP_KEY: ${{ secrets.DREAMHOST_SFTP_KEY }}
           DREAMHOST_KNOWN_HOSTS: ${{ vars.DREAMHOST_KNOWN_HOSTS }}
@@ -57,12 +57,19 @@ jobs:
           release="$RUNNER_TEMP/site-release"
           run_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           python3 .github/scripts/deploy-site.py "$release" "$run_id"
-          for file in index.html definitions/index.html assets/site.css assets/front-print.css assets/scroll-print.js; do
+
+      - name: Verify the live site
+        run: |
+          release="$RUNNER_TEMP/site-release"
+          run_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for file in index.html definitions/index.html lexicon/index.html robots.txt sitemap.xml \
+            assets/site.css assets/front-print.css assets/page-print.css assets/scroll-print.js assets/spotlight.js; do
             if [[ ! -f "$release/$file" ]]; then
               continue
             fi
             url="https://neofauxconceptualism.org/${file%index.html}?deploy=$run_id"
-            curl --fail --silent --show-error --location --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/live-site-file"
+            printf 'Verifying %s\n' "$url"
+            curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 30 "$url" -o "$RUNNER_TEMP/live-site-file"
             if ! cmp -s "$release/$file" "$RUNNER_TEMP/live-site-file"; then
               echo "Upload finished, but the public URL does not serve the expected version: $url" >&2
               exit 1
