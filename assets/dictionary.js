@@ -1,6 +1,8 @@
 const controls = document.querySelector('[data-search]');
 const toolbar = controls.closest('.dictionary-toolbar');
 const dictionary = toolbar.closest('.dictionary-copy');
+const navigation = document.querySelector('.print-index');
+const mobile = matchMedia('(width < 54rem)');
 const input = controls.querySelector('input');
 const count = document.querySelector('[data-count]');
 const empty = document.querySelector('[data-empty]');
@@ -19,6 +21,14 @@ function normalize(text) {
 
 function measureToolbar() {
   dictionary.style.setProperty('--dictionary-toolbar-height', `${toolbar.offsetHeight}px`);
+}
+
+function syncToolbar() {
+  const pinned = mobile.matches
+    && toolbar.getBoundingClientRect().top <= navigation.getBoundingClientRect().bottom + .5;
+  if (pinned === toolbar.hasAttribute('data-pinned')) return;
+  toolbar.toggleAttribute('data-pinned', pinned);
+  measureToolbar();
 }
 
 function filter() {
@@ -43,5 +53,11 @@ controls.hidden = false;
 input.value = new URLSearchParams(location.search).get('q') || '';
 input.addEventListener('input', filter);
 filter();
+syncToolbar();
 measureToolbar();
-new ResizeObserver(measureToolbar).observe(toolbar);
+new ResizeObserver(() => {
+  syncToolbar();
+  measureToolbar();
+}).observe(toolbar);
+mobile.addEventListener('change', syncToolbar);
+window.addEventListener('scroll', syncToolbar, { passive: true });
