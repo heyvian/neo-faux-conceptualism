@@ -64,6 +64,13 @@
   .front-print .print-content { width: auto; margin-inline: var(--page-edge); }
 }
 
+@media (width < 54rem) {
+  .home-print .print-sheet {
+    /* Center the sheet in the space still open between the logo and navigation. */
+    translate: 0 max(0px, calc((var(--index-gap) - var(--home-art-travel, var(--index-gap))) / 2));
+  }
+}
+
 @media (width < 54rem) and (prefers-reduced-motion: no-preference) {
   html:has(.home-print) {
     --art-height: max(33svh, calc(54svh - var(--home-art-travel, 0px) * .42));

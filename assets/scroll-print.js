@@ -10,6 +10,8 @@ const colors = {
 };
 const clamp = value => Math.max(0, Math.min(1, value));
 const random = (min, max) => min + Math.random() * (max - min);
+const markProgress = (mark, progress) => clamp((progress - mark.start) / (mark.end - mark.start));
+const blotScale = (mark, progress) => mark.initialScale + (1 - mark.initialScale) * (1 - (1 - progress) ** 2);
 
 function traceCurve(knots) {
   const points = [];
@@ -234,7 +236,7 @@ function createPainting(ctx, reference, variant, aspect) {
   return { marks, chalk, placement: fitPainting(marks, matrix), grain: createGrain(ctx, reference) };
 }
 
-function fitPainting(marks, matrix) {
+function fitPainting(marks, matrix, progress = 1) {
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -249,14 +251,20 @@ function fitPainting(marks, matrix) {
     maxY = Math.max(maxY, transformedY);
   }
 
-  // Fit the finished painting once so the canvas remains fixed at every scroll position.
   for (const mark of marks) {
+    const age = markProgress(mark, progress);
+    if (!age) continue;
     if (mark.edge) {
       const cos = Math.cos(mark.tilt);
       const sin = Math.sin(mark.tilt);
-      for (const [x, y] of mark.edge) include(mark.x + x * cos - y * sin, mark.y + x * sin + y * cos);
+      const scale = blotScale(mark, age);
+      for (const [x, y] of mark.edge) {
+        include(mark.x + (x * cos - y * sin) * scale, mark.y + (x * sin + y * cos) * scale);
+      }
     } else {
-      for (const { x, y, nx, ny, left, right } of mark.points) {
+      const travel = mark.points.at(-1).distance * age;
+      for (const { x, y, nx, ny, left, right, distance } of mark.points) {
+        if (distance > travel) break;
         include(x + nx * left, y + ny * left);
         include(x - nx * right, y - ny * right);
       }
@@ -341,7 +349,7 @@ function paintStroke(ctx, mark, progress) {
 }
 
 function paintBlot(ctx, mark, progress) {
-  const scale = mark.initialScale + (1 - mark.initialScale) * (1 - (1 - progress) ** 2);
+  const scale = blotScale(mark, progress);
   ctx.save();
   ctx.translate(mark.x, mark.y);
   ctx.rotate(mark.tilt);
@@ -355,17 +363,21 @@ function paintBlot(ctx, mark, progress) {
   ctx.restore();
 }
 
-function paint(ctx, painting, progress, sheetWidth) {
+function paint(ctx, painting, progress, sheetWidth, opening) {
   ctx.clearRect(0, 0, sheetWidth, size);
   const { matrix, width, height, x, y } = painting.placement;
-  const scale = Math.min(1, (sheetWidth - 24) / width, (size - 24) / height);
+  const offsetX = opening ? (opening.x - x) * (1 - progress) : 0;
+  const offsetY = opening ? (opening.y - y) * (1 - progress) : 0;
+  const scale = Math.min(1,
+    (sheetWidth - 24) / (width + 2 * Math.abs(offsetX)),
+    (size - 24) / (height + 2 * Math.abs(offsetY)));
   ctx.save();
-  ctx.translate(sheetWidth / 2 - x * scale, size / 2 - y * scale);
+  ctx.translate(sheetWidth / 2 - (x + offsetX) * scale, size / 2 - (y + offsetY) * scale);
   ctx.scale(scale, scale);
   ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, 0, 0);
   ctx.globalCompositeOperation = 'multiply';
   for (const mark of painting.marks) {
-    const age = clamp((progress - mark.start) / (mark.end - mark.start));
+    const age = markProgress(mark, progress);
     if (age === 0) continue;
     if (mark.edge) paintBlot(ctx, mark, age);
     else paintStroke(ctx, mark, age);
@@ -373,7 +385,7 @@ function paint(ctx, painting, progress, sheetWidth) {
   ctx.globalCompositeOperation = 'source-atop';
   ctx.globalAlpha = .73;
   for (const mark of painting.chalk) {
-    paintStroke(ctx, mark, clamp((progress - mark.start) / (mark.end - mark.start)));
+    paintStroke(ctx, mark, markProgress(mark, progress));
   }
   ctx.restore();
   ctx.save();
@@ -396,6 +408,8 @@ async function startPainting(spread) {
   const painting = createPainting(ctx, fallback, variant, sheet.clientWidth / sheet.clientHeight);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobileHome = !variant && matchMedia('(width < 54rem)');
+  // Center the opening marks on mobile while leaving room for the finished painting.
+  const opening = mobileHome ? fitPainting(painting.marks, painting.placement.matrix, 0) : null;
   let animationFrame = 0;
   let lastProgress = -1;
   let lastHomeTravel = -1;
@@ -403,8 +417,8 @@ async function startPainting(spread) {
   function render() {
     animationFrame = 0;
     const bounds = spread.getBoundingClientRect();
-    if (mobileHome?.matches && !motion.matches) {
-      const homeTravel = Math.min(Math.max(0, -bounds.top), innerHeight / 2);
+    if (mobileHome?.matches) {
+      const homeTravel = Math.min(Math.max(0, -bounds.top), innerHeight);
       if (homeTravel !== lastHomeTravel) {
         document.documentElement.style.setProperty('--home-art-travel', `${homeTravel}px`);
         lastHomeTravel = homeTravel;
@@ -425,7 +439,7 @@ async function startPainting(spread) {
       canvas.height = height;
     }
     ctx.setTransform(height / size, 0, 0, height / size, 0, 0);
-    paint(ctx, painting, progress, width / height * size);
+    paint(ctx, painting, progress, width / height * size, mobileHome?.matches ? opening : null);
     lastProgress = progress;
     canvas.hidden = false;
     fallback.hidden = true;
@@ -439,10 +453,15 @@ async function startPainting(spread) {
   resize.observe(frame);
   resize.observe(spread);
   window.addEventListener('scroll', () => {
-    if (!motion.matches) schedule();
+    if (!motion.matches || mobileHome?.matches) schedule();
   }, { passive: true });
   motion.addEventListener('change', schedule);
-  if (mobileHome) mobileHome.addEventListener('change', schedule);
+  if (mobileHome) {
+    mobileHome.addEventListener('change', () => {
+      lastProgress = -1;
+      schedule();
+    });
+  }
   render();
 }
 
