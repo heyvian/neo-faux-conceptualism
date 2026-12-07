@@ -12,6 +12,7 @@
   <meta property="og:site_name" content="Neo Faux Conceptualism">
   <link rel="icon" type="image/png" href="../../assets/icon.png">
   <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/page-print.css?v=studies">
   
   <script type="application/ld+json">{"@context":"https://schema.org","name":"Archichroma","url":"https://neofauxconceptualism.org/definition/archichroma/","description":"The governing framework or system that dictates the use and arrangement of colors within a design, artwork, or visual space. It refers to the overarching set of rules or principles that guide how colors interact, harmonize, or contrast with one another in a structured, intentional way.","@type":"DefinedTerm","inDefinedTermSet":"https://neofauxconceptualism.org/definitions/"}</script>
 </head>
@@ -23,7 +24,14 @@
     </a>
     <nav aria-label="Main navigation"><a href="../../about/">Movement</a><a href="../../definitions/" aria-current="true">Dictionary</a><a href="../../lexicon/">On the Lexicon</a></nav>
   </div></header>
-  <main id="content" tabindex="-1"><div class="wrap reading">
+  <main id="content" class="wrap page-print entry-page" tabindex="-1" data-scroll-print="entry">
+    <figure class="page-study" data-print-frame aria-hidden="true">
+      <div class="study-sheet" data-print-layer>
+        <img src="../../assets/paint-study.webp" width="960" height="960" alt="">
+        <canvas hidden></canvas>
+      </div>
+    </figure>
+    <div class="reading page-copy">
     <p class="breadcrumb"><a href="../../definitions/">Dictionary</a><span aria-hidden="true">/</span><span>Archichroma</span></p>
     <h1>Archichroma</h1>
     <div class="entry-senses prose"><section class="sense" aria-label="Sense 1">
@@ -39,5 +47,6 @@
     </nav>
   </div></main>
   
+  <script src="../../assets/scroll-print.js?v=studies" type="module"></script>
 </body>
 </html>

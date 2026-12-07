@@ -12,6 +12,7 @@
   <meta property="og:site_name" content="Neo Faux Conceptualism">
   <link rel="icon" type="image/png" href="../../assets/icon.png">
   <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/page-print.css?v=studies">
   
   <script type="application/ld+json">{"@context":"https://schema.org","name":"Monochotomy","url":"https://neofauxconceptualism.org/definition/monochotomy/","description":"A conceptual framework in which an apparent duality or plurality is ultimately revealed to be a singular, unified entity. Unlike a dichotomy, which emphasizes division, a monochotomy suggests that what seems to be separate or opposing is, in essence, one and the same. It represents a paradoxical fusion where difference collapses into singularity.","@type":"DefinedTerm","inDefinedTermSet":"https://neofauxconceptualism.org/definitions/"}</script>
 </head>
@@ -23,7 +24,14 @@
     </a>
     <nav aria-label="Main navigation"><a href="../../about/">Movement</a><a href="../../definitions/" aria-current="true">Dictionary</a><a href="../../lexicon/">On the Lexicon</a></nav>
   </div></header>
-  <main id="content" tabindex="-1"><div class="wrap reading">
+  <main id="content" class="wrap page-print entry-page" tabindex="-1" data-scroll-print="entry">
+    <figure class="page-study" data-print-frame aria-hidden="true">
+      <div class="study-sheet" data-print-layer>
+        <img src="../../assets/paint-study.webp" width="960" height="960" alt="">
+        <canvas hidden></canvas>
+      </div>
+    </figure>
+    <div class="reading page-copy">
     <p class="breadcrumb"><a href="../../definitions/">Dictionary</a><span aria-hidden="true">/</span><span>Monochotomy</span></p>
     <h1>Monochotomy</h1>
     <div class="entry-senses prose"><section class="sense" aria-label="Sense 1">
@@ -39,5 +47,6 @@
     </nav>
   </div></main>
   
+  <script src="../../assets/scroll-print.js?v=studies" type="module"></script>
 </body>
 </html>

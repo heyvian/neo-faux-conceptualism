@@ -12,6 +12,7 @@
   <meta property="og:site_name" content="Neo Faux Conceptualism">
   <link rel="icon" type="image/png" href="../assets/icon.png">
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/page-print.css?v=studies">
   
   <script type="application/ld+json">{"@context":"https://schema.org","name":"Definitions","url":"https://neofauxconceptualism.org/definitions/","description":"Finding the sense in the nonsense","@type":"DefinedTermSet"}</script>
 </head>
@@ -23,14 +24,22 @@
     </a>
     <nav aria-label="Main navigation"><a href="../about/">Movement</a><a href="../definitions/" aria-current="page">Dictionary</a><a href="../lexicon/">On the Lexicon</a></nav>
   </div></header>
-  <main id="content" tabindex="-1"><header class="page-heading wrap"><p class="eyebrow">Lexicon</p><h1>Definitions</h1>
+  <main id="content" class="wrap page-print dictionary-page" tabindex="-1" data-scroll-print="dictionary">
+    <figure class="page-study" data-print-frame aria-hidden="true">
+      <div class="study-sheet" data-print-layer>
+        <img src="../assets/paint-study.webp" width="960" height="960" alt="">
+        <canvas hidden></canvas>
+      </div>
+    </figure>
+    <div class="page-copy">
+    <header class="page-heading"><p class="eyebrow">Lexicon</p><h1>Definitions</h1>
     </header>
-    <div class="wrap">
+    <div>
       
       <div class="dictionary-tools"><div class="search-box" hidden data-search>
         <label for="word-search">Search definitions</label>
         <input id="word-search" type="search" placeholder="Search by word or definition" autocomplete="off">
-      </div><a href="../lexicon/">On the Lexicon</a></div>
+      </div></div>
       <nav class="alphabet" aria-label="Browse by letter"><a data-letter-link href="#a" aria-label="Jump to A">A</a><span aria-hidden="true">B</span><a data-letter-link href="#c" aria-label="Jump to C">C</a><a data-letter-link href="#d" aria-label="Jump to D">D</a><a data-letter-link href="#e" aria-label="Jump to E">E</a><a data-letter-link href="#f" aria-label="Jump to F">F</a><a data-letter-link href="#g" aria-label="Jump to G">G</a><a data-letter-link href="#h" aria-label="Jump to H">H</a><a data-letter-link href="#i" aria-label="Jump to I">I</a><span aria-hidden="true">J</span><span aria-hidden="true">K</span><span aria-hidden="true">L</span><a data-letter-link href="#m" aria-label="Jump to M">M</a><a data-letter-link href="#n" aria-label="Jump to N">N</a><a data-letter-link href="#o" aria-label="Jump to O">O</a><a data-letter-link href="#p" aria-label="Jump to P">P</a><span aria-hidden="true">Q</span><a data-letter-link href="#r" aria-label="Jump to R">R</a><a data-letter-link href="#s" aria-label="Jump to S">S</a><a data-letter-link href="#t" aria-label="Jump to T">T</a><a data-letter-link href="#u" aria-label="Jump to U">U</a><span aria-hidden="true">V</span><span aria-hidden="true">W</span><span aria-hidden="true">X</span><span aria-hidden="true">Y</span><a data-letter-link href="#z" aria-label="Jump to Z">Z</a></nav>
       <p class="result-count" role="status" data-count>126 entries</p>
       <p data-empty hidden>No definitions match your search.</p>
@@ -590,7 +599,9 @@
         <div class="definition-copy"><p>To subconsciously filter or sort memories, moments, or experiences based on their perceived temporal weight, allowing only certain fragments to resurface while others fall away unnoticed. It refers to the passive, often involuntary act of time-selective recall or emotional prioritization of the past.</p></div>
       </li>
     </ul></section></div>
+    </div>
     </div></main>
   <script src="../assets/dictionary.js" defer></script>
+  <script src="../assets/scroll-print.js?v=studies" type="module"></script>
 </body>
 </html>
