@@ -1,3 +1,5 @@
+import { albumStudies, joiningStudies } from './painting-studies.js?v=album-studies';
+
 const size = 640;
 const colors = {
   blue: '#0750bc',
@@ -93,9 +95,8 @@ function brushPaths(stretch = 1) {
   ]));
 }
 
-function createPainting(ctx, reference) {
+function loopStudy(sweep) {
   const vary = brushPaths();
-  const sweep = Math.random() < .35;
   const main = vary(sweep ? [
     [110, 460], [166, 408], [240, 368], [323, 326], [401, 280], [469, 223],
     [495, 163], [467, 126], [424, 137], [377, 190], [339, 278], [319, 363],
@@ -135,10 +136,7 @@ function createPainting(ctx, reference) {
     const trace = segment.map(point => ({ ...point, distance: point.distance - segment[0].distance }));
     return stroke(trace, '#fff1d7', 5, onset, .8, offset);
   });
-  const angle = random(-13.75, -2.3);
-  const direction = Math.random() < .5 ? -1 : 1;
-  const matrix = new DOMMatrix().rotateSelf(angle).scaleSelf(direction, 1.11);
-  return { marks, chalk, placement: fitPainting(marks, matrix), grain: createGrain(ctx, reference) };
+  return { marks, chalk };
 }
 
 function dictionaryStudies(vary, pool) {
@@ -192,16 +190,48 @@ function lexiconStudy(vary, pool, small) {
   ];
 }
 
-function createPagePainting(ctx, reference, variant, aspect) {
-  const stretch = Math.min(5.5, Math.max(1, aspect * .95));
+function createAlbumStudy(draw, stretch) {
   const vary = brushPaths(stretch);
-  const pool = (x, y, width, height, ...appearance) => blot(x * stretch, y, width * Math.sqrt(stretch), height, ...appearance);
-  let marks;
-  if (variant === 'dictionary') marks = dictionaryStudies(vary, pool);
-  else if (variant === 'movement') marks = movementStudy(vary, pool);
-  else marks = lexiconStudy(vary, pool, variant === 'entry');
-  const matrix = new DOMMatrix().rotateSelf(random(-7, 7) / stretch);
-  return { marks, chalk: [], placement: fitPainting(marks, matrix), grain: createGrain(ctx, reference) };
+  const marks = [];
+  draw({
+    ink(knots, passes) {
+      const trace = vary(knots, 21);
+      for (const [color, width, start, end, offset] of passes) {
+        marks.push(stroke(trace, colors[color], width * random(.88, 1.12), start, end, offset));
+      }
+    },
+    pool(color, x, y, width, height, start = -.55, end = .91, scale = .67) {
+      marks.push(blot((x + random(-12, 12)) * stretch, y + random(-12, 12),
+        width * Math.sqrt(stretch) * random(.9, 1.1), height * random(.9, 1.1), colors[color], start, end, scale));
+    },
+  });
+  return { marks, chalk: [] };
+}
+
+function pageStudy(study, stretch) {
+  const pool = (x, y, width, height, ...appearance) => blot(x * stretch, y,
+    width * Math.sqrt(stretch), height, ...appearance);
+  return { marks: study(brushPaths(stretch), pool), chalk: [] };
+}
+
+const albumStudy = draw => stretch => createAlbumStudy(draw, stretch);
+
+const studyChoices = {
+  home: [() => loopStudy(false), () => loopStudy(true), ...Object.values(albumStudies).map(albumStudy)],
+  dictionary: [stretch => pageStudy(dictionaryStudies, stretch), ...joiningStudies.map(albumStudy)],
+  movement: [stretch => pageStudy(movementStudy, stretch), ...['crossing', 'diagonal', 'columns'].map(name => albumStudy(albumStudies[name]))],
+  lexicon: [stretch => pageStudy(lexiconStudy, stretch), ...['orbit', 'pools', 'ruled'].map(name => albumStudy(albumStudies[name]))],
+  entry: [stretch => pageStudy((vary, pool) => lexiconStudy(vary, pool, true), stretch), ...['diagonal', 'pools', 'ruled'].map(name => albumStudy(albumStudies[name]))],
+};
+
+function createPainting(ctx, reference, variant, aspect) {
+  const stretch = variant ? Math.min(5.5, Math.max(1, aspect * .95)) : 1;
+  const choices = studyChoices[variant || 'home'];
+  const { marks, chalk } = choices[Math.floor(Math.random() * choices.length)](stretch);
+  const direction = Math.random() < .5 ? -1 : 1;
+  const angle = random(-10, 10) / stretch;
+  const matrix = new DOMMatrix().rotateSelf(angle).scaleSelf(direction, 1);
+  return { marks, chalk, placement: fitPainting(marks, matrix), grain: createGrain(ctx, reference) };
 }
 
 function fitPainting(marks, matrix) {
@@ -363,9 +393,7 @@ async function startPainting(spread) {
   if (!ctx) return;
 
   await fallback.decode().catch(() => {});
-  const painting = variant
-    ? createPagePainting(ctx, fallback, variant, sheet.clientWidth / sheet.clientHeight)
-    : createPainting(ctx, fallback);
+  const painting = createPainting(ctx, fallback, variant, sheet.clientWidth / sheet.clientHeight);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let animationFrame = 0;
   let lastProgress = -1;

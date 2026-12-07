@@ -1,4 +1,6 @@
 const controls = document.querySelector('[data-search]');
+const toolbar = controls.closest('.dictionary-toolbar');
+const dictionary = toolbar.closest('.dictionary-copy');
 const input = controls.querySelector('input');
 const count = document.querySelector('[data-count]');
 const empty = document.querySelector('[data-empty]');
@@ -13,6 +15,10 @@ const groups = [...document.querySelectorAll('[data-group]')].map((node) => ({
 
 function normalize(text) {
   return text.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase();
+}
+
+function measureToolbar() {
+  dictionary.style.setProperty('--dictionary-toolbar-height', `${toolbar.offsetHeight}px`);
 }
 
 function filter() {
@@ -37,3 +43,5 @@ controls.hidden = false;
 input.value = new URLSearchParams(location.search).get('q') || '';
 input.addEventListener('input', filter);
 filter();
+measureToolbar();
+new ResizeObserver(measureToolbar).observe(toolbar);
