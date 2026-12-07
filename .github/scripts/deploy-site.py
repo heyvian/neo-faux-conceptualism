@@ -51,7 +51,12 @@ def deploy(release, run_id):
         if not config[name]:
             raise SystemExit(f'Set {name} in GitHub Actions before deploying.')
 
-    commands = upload_commands(release, config['DREAMHOST_WEB_ROOT'], run_id)
+    web_root = PurePosixPath(config['DREAMHOST_WEB_ROOT'])
+    commands = upload_commands(release, web_root, run_id)
+    if web_root.parts[:2] != ('/', 'home') or not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_-]*', web_root.parts[2]):
+        raise ValueError('Use the full DreamHost web directory, such as /home/username/example.org')
+    account = web_root.parts[2]
+    print(f'Deploying as {account} to {web_root}', flush=True)
     with TemporaryDirectory(prefix='dreamhost-sftp-') as directory:
         key = Path(directory) / 'identity'
         known_hosts = Path(directory) / 'known_hosts'
@@ -62,7 +67,7 @@ def deploy(release, run_id):
             ['sftp', '-F', '/dev/null', '-b', '-', '-P', '22', '-i', str(key),
              '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=yes',
              '-o', f'UserKnownHostsFile={known_hosts}', '-o', 'ConnectTimeout=15',
-             'heyvian_chatgpt@iad1-shared-e1-11.dreamhost.com'],
+             f'{account}@iad1-shared-e1-11.dreamhost.com'],
             input=commands, text=True, cwd=release, check=True,
         )
 
