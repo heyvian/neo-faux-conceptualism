@@ -1,0 +1,70 @@
+name: Deploy site to DreamHost
+
+on:
+  workflow_dispatch:
+    inputs:
+      site_commit:
+        description: Optional full commit SHA from the default branch. Leave blank for the latest version.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: dreamhost-neo-faux-conceptualism
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Stage the site
+        env:
+          SITE_COMMIT: ${{ inputs.site_commit }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          default_ref="refs/remotes/origin/$DEFAULT_BRANCH"
+          site_commit=${SITE_COMMIT:-$(git rev-parse --verify "$default_ref")}
+          if [[ ! "$site_commit" =~ ^[0-9a-fA-F]{40}$ ]] ||
+             ! git merge-base --is-ancestor "$site_commit" "$default_ref"; then
+            echo 'Leave the input blank or enter a full commit SHA from the default branch.' >&2
+            exit 1
+          fi
+          printf 'Deploying site commit %s\n' "$site_commit"
+          release="$RUNNER_TEMP/site-release"
+          mkdir "$release"
+          git archive "$site_commit" -- index.html 404.html robots.txt sitemap.xml assets \
+            about definition definitions lexicon preeminent-works category author 2025 | tar -x -C "$release"
+
+      - name: Upload and verify the live site
+        env:
+          DREAMHOST_SFTP_KEY: ${{ secrets.DREAMHOST_SFTP_KEY }}
+          DREAMHOST_KNOWN_HOSTS: ${{ vars.DREAMHOST_KNOWN_HOSTS }}
+          DREAMHOST_WEB_ROOT: ${{ vars.DREAMHOST_WEB_ROOT }}
+        run: |
+          release="$RUNNER_TEMP/site-release"
+          run_id="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 .github/scripts/deploy-site.py "$release" "$run_id"
+          for file in index.html definitions/index.html assets/site.css assets/front-print.css assets/scroll-print.js; do
+            if [[ ! -f "$release/$file" ]]; then
+              continue
+            fi
+            url="https://neofauxconceptualism.org/${file%index.html}?deploy=$run_id"
+            curl --fail --silent --show-error --location --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/live-site-file"
+            if ! cmp -s "$release/$file" "$RUNNER_TEMP/live-site-file"; then
+              echo "Upload finished, but the public URL does not serve the expected version: $url" >&2
+              exit 1
+            fi
+          done
