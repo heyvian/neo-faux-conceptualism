@@ -1,7 +1,95 @@
-[data-scroll-print] {
+html:has(.print-flow) {
+  --page-edge: clamp(1.25rem, 4.5vw, 5.5rem);
+  --art-height: 20svh;
+  --brand-row: 3.25rem;
+  --masthead-height: calc(var(--art-height) + var(--brand-row));
+  --index-height: 3rem;
+  scroll-padding-block-start: calc(var(--masthead-height) + var(--index-height) + .75rem);
+}
+
+html:has(.home-print) { --art-height: 33svh; }
+
+.print-flow {
+  --index-gap: clamp(.5rem, 3svh, 1.75rem);
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--brand-row) var(--art-height) var(--index-gap) var(--index-height) 1fr;
+  min-height: 100svh;
 }
+
+.home-print {
+  --index-gap: max(0px, calc(100svh - var(--masthead-height) - var(--index-height) - clamp(.55rem, 2.2svh, 1.6rem)));
+}
+
+.print-brand {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  grid-area: 1 / 1 / -1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  height: var(--brand-row);
+  padding-inline: var(--page-edge);
+  background: var(--paper);
+}
+
+.print-brand img { width: clamp(5.2rem, 14vw, 8.25rem); }
+.home-print .print-brand img { width: clamp(6.15rem, 15vw, 11.5rem); }
+
+.print-art {
+  position: sticky;
+  inset-block-start: var(--brand-row);
+  z-index: 2;
+  grid-area: 2 / 1 / -1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  height: var(--art-height);
+  margin: 0;
+  padding-inline: var(--page-edge);
+  background: var(--paper);
+  pointer-events: none;
+}
+
+.print-sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.print-sheet img,
+.print-sheet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.print-sheet img { object-fit: contain; }
+.home-print .print-sheet { width: min(100%, var(--art-height)); }
+
+.print-index {
+  position: sticky;
+  inset-block-start: var(--masthead-height);
+  z-index: 3;
+  grid-area: 4 / 1 / -1;
+  align-self: start;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  padding-inline: var(--page-edge);
+  height: var(--index-height);
+  background: var(--paper);
+}
+
+.print-content { grid-area: 5 / 1; min-width: 0; }
+.print-content .page-heading { display: block; }
+.print-flow:not(.home-print) .page-heading::after,
+.print-flow:not(.home-print) .reading h1::after { content: none; }
+.dictionary-copy { max-width: 60rem; }
 
 .binary-field {
   position: absolute;
@@ -22,72 +110,91 @@
   transform: translateX(-50%);
 }
 
-.page-print {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  column-gap: clamp(2rem, 4.25vw, 4.75rem);
+@media (max-width: 25rem) {
+  .print-index { gap: .5rem; }
+  .print-index a { font-size: .75rem; }
 }
 
-.page-print > .page-copy {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
+@media (min-width: 54rem) {
+  html:has(.print-flow) { scroll-padding-block-start: 1rem; }
 
-.page-print .page-heading { display: block; }
-.page-print .page-heading::after,
-.page-print .reading h1::after { content: none; }
-.page-print .reading h1 { font-size: clamp(2.8rem, 6.6vw, 6.45rem); }
-
-.page-study {
-  position: sticky;
-  top: clamp(1rem, calc(50svh - 14.5rem), 9rem);
-  grid-area: 1 / 2;
-  align-self: start;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  margin: 0;
-  pointer-events: none;
-}
-
-.study-sheet {
-  position: relative;
-  width: min(100%, 29rem);
-  aspect-ratio: 1;
-  margin-inline: auto;
-}
-
-.entry-page .study-sheet { width: min(100%, 21rem); }
-
-.study-sheet img,
-.study-sheet canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 54rem) {
-  .page-print { grid-template-columns: minmax(0, 1fr); }
-  .page-print > .page-copy { grid-area: 2 / 1; }
-  .page-study { position: static; grid-area: 1 / 1; margin-block-start: 1rem; }
-  .study-sheet { width: min(65vw, 12rem); }
-  .entry-page .study-sheet { width: min(60vw, 9.25rem); }
-
-  .dictionary-page { --study-height: clamp(8rem, 23svh, 12rem); }
-  .dictionary-page > .page-study {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    height: var(--study-height);
-    margin: 0;
-    overflow: clip;
-    background: var(--paper);
+  .print-flow {
+    --inner-edge: max(2.5rem, calc((100% - 77rem) / 2));
+    --header-height: 5.5rem;
+    grid-template-columns: [outer] var(--inner-edge) [copy] minmax(0, 1.55fr) [gap] clamp(2rem, 4.25vw, 4.75rem) [art] minmax(0, 1fr) [gutter] var(--inner-edge) [end];
+    grid-template-rows: var(--header-height) 1fr;
   }
 
-  .dictionary-page .study-sheet { width: var(--study-height); }
-  .dictionary-page > .page-copy { grid-area: 1 / 1; padding-block-start: var(--study-height); }
-  .dictionary-page .letter-group,
-  .dictionary-page .page-copy :focus-visible { scroll-margin-block-start: var(--study-height); }
+  .print-brand {
+    position: static;
+    grid-area: 1 / copy / 2 / gap;
+    height: var(--header-height);
+    padding: 0;
+    background: none;
+  }
+
+  .print-index {
+    position: static;
+    z-index: 1;
+    grid-area: 1 / outer / 2 / end;
+    align-items: center;
+    justify-content: end;
+    gap: clamp(1.25rem, 3vw, 2.6rem);
+    height: var(--header-height);
+    padding-inline: var(--inner-edge);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .print-art {
+    inset-block-start: clamp(1rem, calc(50svh - 14.5rem), 9rem);
+    z-index: 0;
+    grid-area: 2 / art / -1 / gutter;
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+
+  .print-sheet { width: min(100%, 29rem); height: auto; aspect-ratio: 1; }
+  [data-scroll-print="entry"] .print-sheet { width: min(100%, 21rem); }
+  .print-content { grid-area: 2 / copy; }
+  .print-content > .wrap { width: 100%; margin-inline: 0; }
+  .print-flow:not(.home-print) .reading h1 { font-size: clamp(2.8rem, 6.6vw, 6.45rem); }
+
+  .home-print { grid-template-columns: minmax(0, 1fr); grid-template-rows: 100svh 1fr; }
+  .home-print .print-brand {
+    grid-area: 1 / 1;
+    justify-self: start;
+    height: auto;
+    margin: var(--page-edge) 0 0 var(--page-edge);
+  }
+
+  .home-print .print-art {
+    inset-block-start: 0;
+    grid-area: 1 / 1 / -1;
+    height: 100svh;
+    margin-inline-start: calc(var(--reading-width) + var(--page-edge));
+  }
+
+  .home-print .print-sheet { width: min(52vw, 75svh, 51rem); }
+  .home-print .print-index {
+    grid-area: 1 / 1;
+    display: grid;
+    align-self: end;
+    justify-self: start;
+    justify-content: stretch;
+    gap: 0;
+    width: 14rem;
+    height: auto;
+    margin: 0 0 var(--page-edge) var(--page-edge);
+    padding: 0;
+    border: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .home-print .print-index a::after { content: '↗' / ''; margin-inline-start: auto; }
+  .home-print .print-content { grid-area: 2 / 1; }
+}
+
+@media (forced-colors: active) {
+  .print-brand img { forced-color-adjust: none; background: #fffaf0; }
 }

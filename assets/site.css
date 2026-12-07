@@ -72,28 +72,25 @@ h1, h2, h3 { text-wrap: balance; }
 .wrap { width: min(77rem, calc(100% - 5rem)); margin-inline: auto; }
 .skip-link { position: absolute; z-index: 3; top: .5rem; left: .5rem; padding: .5rem 1rem; color: var(--ink); background: var(--yellow); transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
-.site-header { background: var(--paper-light); border-bottom: 3px solid var(--ink); }
+.site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .header-inner { min-height: 5.5rem; display: flex; align-items: center; justify-content: space-between; gap: .9rem 2rem; padding-block: .8rem; }
-.brand { display: block; flex: 0 0 auto; padding: .35rem .45rem; background: var(--lime); border-radius: 1px 5px 3px 6px; }
+.brand { display: block; flex: 0 0 auto; }
 .brand img { width: clamp(6rem, 12vw, 8.25rem); }
-.site-header nav { min-width: 0; display: flex; gap: .6rem clamp(.65rem, 2vw, 1.5rem); flex-wrap: wrap; }
-.site-header nav a {
+.site-header nav,
+.print-index { min-width: 0; display: flex; gap: .6rem clamp(.65rem, 2vw, 1.5rem); flex-wrap: wrap; }
+.site-header nav a,
+.print-index a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding: .2rem clamp(.5rem, 1.6vw, 1rem);
-  color: var(--ink);
-  background: var(--yellow);
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
-  font: 800 clamp(1.15rem, 2vw, 1.55rem)/1 var(--display);
-  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+  font: 500 clamp(.8rem, 1.2vw, .9rem)/1.3 var(--mono);
   text-decoration: none;
-  transform: rotate(-2deg);
 }
-.site-header nav a:nth-child(2) { background: var(--pink); transform: rotate(2deg); }
-.site-header nav a[aria-current] { color: var(--paper-light); background: var(--poster-blue); }
-.site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; }
+.site-header nav a:hover,
+.print-index a:hover { text-decoration: underline; text-decoration-color: currentColor; }
+.site-header nav a[aria-current],
+.print-index a[aria-current] { color: var(--vermilion); border-color: currentColor; }
 .eyebrow, .part, .result-count, .breadcrumb, .article-meta, .sense-details dt {
   font: 500 .875rem/1.55 var(--mono);
 }
@@ -276,7 +273,6 @@ h1, h2, h3 { text-wrap: balance; }
 }
 @media (max-width: 24rem) {
   .site-header nav { gap: .55rem; }
-  .site-header nav a { padding-inline: .45rem; }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

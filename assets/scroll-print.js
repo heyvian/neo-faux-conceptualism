@@ -84,11 +84,11 @@ function blot(x, y, width, height, color, start, end, initialScale) {
   return { x, y, edge, tilt, color, start, end, initialScale };
 }
 
-function brushPaths() {
+function brushPaths(stretch = 1) {
   const phaseX = random(0, Math.PI * 2);
   const phaseY = random(0, Math.PI * 2);
   return (knots, amount) => traceCurve(knots.map(([x, y]) => [
-    x + amount * Math.sin(y / 130 + phaseX) + random(-3, 3),
+    (x + amount * Math.sin(y / 130 + phaseX) + random(-3, 3)) * stretch,
     y + amount * Math.sin(x / 160 + phaseY) + random(-3, 3),
   ]));
 }
@@ -141,15 +141,15 @@ function createPainting(ctx, reference) {
   return { marks, chalk, placement: fitPainting(marks, matrix), grain: createGrain(ctx, reference) };
 }
 
-function dictionaryStudies(vary) {
+function dictionaryStudies(vary, pool) {
   const blue = vary([[85, 224], [100, 161], [156, 115], [211, 127], [230, 169], [210, 224], [225, 268], [288, 306], [361, 324], [423, 312]], 17);
   const red = vary([[548, 195], [516, 152], [457, 168], [405, 218], [399, 265], [371, 319], [325, 365], [263, 402], [205, 426]], 18);
   const yellow = vary([[145, 475], [171, 515], [228, 535], [282, 497], [298, 418], [319, 354], [369, 313]], 16);
   const upperEcho = vary([[73, 220], [85, 153], [147, 98], [217, 105], [250, 151], [238, 216], [248, 258], [316, 292], [382, 303]], 13);
   const lowerEcho = vary([[135, 492], [163, 536], [227, 550], [290, 521], [314, 440], [340, 369], [389, 324], [434, 299]], 11);
   return [
-    blot(random(205, 232), random(446, 472), 91, 90, colors.yellow, -.27, 1, .42),
-    blot(random(475, 499), random(211, 234), 75, 78, colors.pink, -.46, 1, .45),
+    pool(random(205, 232), random(446, 472), 91, 90, colors.yellow, -.27, 1, .42),
+    pool(random(475, 499), random(211, 234), 75, 78, colors.pink, -.46, 1, .45),
     stroke(blue, colors.blue, 54, -.59, .86),
     stroke(red, colors.red, 30, -.6, .94),
     stroke(yellow, colors.yellow, 18, -.47, .95),
@@ -160,13 +160,13 @@ function dictionaryStudies(vary) {
   ];
 }
 
-function movementStudy(vary) {
+function movementStudy(vary, pool) {
   const rising = vary([[116, 491], [160, 444], [254, 410], [348, 348], [439, 243], [520, 144]], 31);
   const fold = vary([[111, 171], [177, 132], [261, 150], [304, 219], [289, 324], [325, 420], [412, 459], [525, 412]], 23);
   const track = vary([[157, 513], [238, 479], [327, 430], [410, 357], [482, 265], [539, 164]], 18);
   return [
-    blot(random(330, 361), random(276, 316), 108, 92, colors.yellow, -.7, .93, .63),
-    blot(random(427, 463), random(414, 446), 38, 44, colors.pink, .16, .91, 0),
+    pool(random(330, 361), random(276, 316), 108, 92, colors.yellow, -.7, .93, .63),
+    pool(random(427, 463), random(414, 446), 38, 44, colors.pink, .16, .91, 0),
     stroke(rising, colors.blue, 58, -1.37, .94),
     stroke(fold, colors.red, 25, -1.05, .9),
     stroke(track, colors.violet, 8, -.81, .93),
@@ -175,15 +175,15 @@ function movementStudy(vary) {
   ];
 }
 
-function lexiconStudy(vary, small) {
+function lexiconStudy(vary, pool, small) {
   const accent = small && Math.random() < .5 ? colors.red : colors.blue;
   const turn = vary([[126, 436], [158, 356], [209, 300], [294, 269], [345, 205], [316, 153], [251, 151], [190, 190]], 28);
   const parallel = vary([[185, 498], [281, 467], [357, 415], [393, 350], [414, 278], [476, 226], [530, 205]], 18);
   const slash = vary([[234, 402], [309, 356], [385, 302], [475, 277]], 17);
   return [
-    blot(random(349, 380), random(321, 355), 64, 70, colors.yellow, -.56, .88, .73),
-    blot(random(209, 244), random(457, 483), 29, 24, colors.pink, .13, .85, .18),
-    blot(random(424, 473), random(157, 182), 16, 19, colors.violet, .4, .98, 0),
+    pool(random(349, 380), random(321, 355), 64, 70, colors.yellow, -.56, .88, .73),
+    pool(random(209, 244), random(457, 483), 29, 24, colors.pink, .13, .85, .18),
+    pool(random(424, 473), random(157, 182), 16, 19, colors.violet, .4, .98, 0),
     stroke(turn, accent, small ? 28 : 40, -1.06, .87),
     stroke(slash, colors.red, 10, -.53, .78),
     stroke(parallel, colors.blue, 8, -.61, .91),
@@ -192,13 +192,15 @@ function lexiconStudy(vary, small) {
   ];
 }
 
-function createPagePainting(ctx, reference, variant) {
-  const vary = brushPaths();
+function createPagePainting(ctx, reference, variant, aspect) {
+  const stretch = Math.min(5.5, Math.max(1, aspect * .95));
+  const vary = brushPaths(stretch);
+  const pool = (x, y, width, height, ...appearance) => blot(x * stretch, y, width * Math.sqrt(stretch), height, ...appearance);
   let marks;
-  if (variant === 'dictionary') marks = dictionaryStudies(vary);
-  else if (variant === 'movement') marks = movementStudy(vary);
-  else marks = lexiconStudy(vary, variant === 'entry');
-  const matrix = new DOMMatrix().rotateSelf(random(-7, 7));
+  if (variant === 'dictionary') marks = dictionaryStudies(vary, pool);
+  else if (variant === 'movement') marks = movementStudy(vary, pool);
+  else marks = lexiconStudy(vary, pool, variant === 'entry');
+  const matrix = new DOMMatrix().rotateSelf(random(-7, 7) / stretch);
   return { marks, chalk: [], placement: fitPainting(marks, matrix), grain: createGrain(ctx, reference) };
 }
 
@@ -231,8 +233,7 @@ function fitPainting(marks, matrix) {
     }
   }
 
-  const scale = Math.min(1, (size - 24) / Math.max(maxX - minX, maxY - minY));
-  return { matrix, scale, x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+  return { matrix, width: maxX - minX, height: maxY - minY, x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
 }
 
 function createGrain(ctx, reference) {
@@ -324,11 +325,12 @@ function paintBlot(ctx, mark, progress) {
   ctx.restore();
 }
 
-function paint(ctx, painting, progress) {
-  ctx.clearRect(0, 0, size, size);
-  const { matrix, scale, x, y } = painting.placement;
+function paint(ctx, painting, progress, sheetWidth) {
+  ctx.clearRect(0, 0, sheetWidth, size);
+  const { matrix, width, height, x, y } = painting.placement;
+  const scale = Math.min(1, (sheetWidth - 24) / width, (size - 24) / height);
   ctx.save();
-  ctx.translate(size / 2 - x * scale, size / 2 - y * scale);
+  ctx.translate(sheetWidth / 2 - x * scale, size / 2 - y * scale);
   ctx.scale(scale, scale);
   ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, 0, 0);
   ctx.globalCompositeOperation = 'multiply';
@@ -347,7 +349,7 @@ function paint(ctx, painting, progress) {
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
   ctx.fillStyle = painting.grain;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, sheetWidth, size);
   ctx.restore();
 }
 
@@ -361,7 +363,9 @@ async function startPainting(spread) {
   if (!ctx) return;
 
   await fallback.decode().catch(() => {});
-  const painting = variant ? createPagePainting(ctx, fallback, variant) : createPainting(ctx, fallback);
+  const painting = variant
+    ? createPagePainting(ctx, fallback, variant, sheet.clientWidth / sheet.clientHeight)
+    : createPainting(ctx, fallback);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let animationFrame = 0;
   let lastProgress = -1;
@@ -369,17 +373,22 @@ async function startPainting(spread) {
   function render() {
     animationFrame = 0;
     const bounds = spread.getBoundingClientRect();
-    const distance = Math.max(1, bounds.height - (variant ? innerHeight : frame.clientHeight));
+    const distance = Math.max(1, bounds.height - innerHeight);
     const travel = motion.matches ? 0 : clamp(-bounds.top / distance);
     // Start joining the dictionary studies while the reader is still in the early letters.
     const progress = variant === 'dictionary' ? Math.sqrt(travel) : travel;
-    const pixels = Math.round(sheet.clientWidth * Math.min(devicePixelRatio, 2));
-    if (!pixels) return;
-    const resized = canvas.width !== pixels || canvas.height !== pixels;
+    const density = Math.min(devicePixelRatio, 2);
+    const width = Math.round(sheet.clientWidth * density);
+    const height = Math.round(sheet.clientHeight * density);
+    if (!width || !height) return;
+    const resized = canvas.width !== width || canvas.height !== height;
     if (!resized && progress === lastProgress) return;
-    if (resized) canvas.width = canvas.height = pixels;
-    ctx.setTransform(pixels / size, 0, 0, pixels / size, 0, 0);
-    paint(ctx, painting, progress);
+    if (resized) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    ctx.setTransform(height / size, 0, 0, height / size, 0, 0);
+    paint(ctx, painting, progress, width / height * size);
     lastProgress = progress;
     canvas.hidden = false;
     fallback.hidden = true;
