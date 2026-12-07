@@ -261,6 +261,16 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .reading .prose { font-size: clamp(1.125rem, 1.6vw, 1.25rem); max-width: 46rem; }
 .reading .button { margin-top: 1.5rem; }
+.lexicon-downloads {
+  max-inline-size: 38rem;
+  margin-block-start: 2.25rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .9375rem;
+}
+.lexicon-downloads p + p { margin-block-start: .5rem; }
+.lexicon-downloads a { color: var(--ink); font: 600 .875rem/1.5 var(--mono); }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: .6rem; align-items: baseline; margin-bottom: 1rem; }
 .entry-senses { margin-top: 1.5rem; }
 .sense { border-top: 2px solid var(--vermilion); padding-block: 1.1rem 2.2rem; }
