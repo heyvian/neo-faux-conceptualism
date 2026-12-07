@@ -132,7 +132,7 @@ h1, h2, h3 { text-wrap: balance; }
 .introduction .prose { padding: clamp(1rem, 2.6vw, 1.8rem); background: var(--paper-light); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--pink); font-size: clamp(1.125rem, 1.5vw, 1.25rem); }
 .prose p + p, .prose p + ul, .prose p + ol { margin-top: 1.25em; }
 .prose a:hover { text-decoration-color: var(--cobalt); }
-.spotlight, .site-footer {
+.spotlight {
   --focus-ring: var(--paper-light);
   --link-line: var(--yellow);
   color: var(--paper-light);
@@ -259,11 +259,6 @@ h1, h2, h3 { text-wrap: balance; }
 .entry-neighbors a span { display: block; color: var(--muted); font: 500 .82rem/1.5 var(--mono); }
 .article-meta { color: var(--muted); margin-block: .8rem 1rem; }
 .article-image { width: min(100%, 41rem); height: auto; margin-bottom: 1.25rem; }
-.site-footer { border-top: .375rem solid var(--yellow); }
-.footer-inner { display: flex; justify-content: space-between; gap: 1.25rem 2rem; flex-wrap: wrap; align-items: start; padding-block: 2rem; }
-.footer-inner > div > a { font: 800 1.6rem/.95 var(--display); text-transform: uppercase; text-decoration: none; }
-.footer-inner p { color: #f6e2c0; font-size: .95rem; margin-top: .35rem; }
-.footer-inner nav { display: flex; gap: .5rem 1.3rem; flex-wrap: wrap; font-size: .95rem; }
 @media (max-width: 54rem) {
   .wrap { width: calc(100% - 3rem); }
   .spotlight .section-heading { display: flex; }

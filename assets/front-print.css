@@ -1,5 +1,6 @@
 .front-print {
   --page-edge: clamp(1.25rem, 4.5vw, 5.5rem);
+  --reading-width: min(36%, 34rem);
   --registration: rgb(37 34 53 / .24);
   background-image: none;
 }
@@ -20,18 +21,25 @@
 .print-sheet {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: 67%;
-  width: min(55vw, 78svh, 54rem);
+  inset-inline-start: calc((100% + var(--page-edge) + var(--reading-width)) / 2);
+  width: min(52vw, 75svh, 51rem);
   aspect-ratio: 1;
-  transform: translate(-50%, -50%) var(--print-movement, rotate(-5deg));
+  transform: translate(-50%, -50%);
 }
 
-.print-sheet img { width: 100%; }
+.print-sheet img,
+.print-sheet canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
 .print-content {
   grid-area: 1 / 1;
   z-index: 1;
-  width: min(36%, 34rem);
+  width: var(--reading-width);
   min-width: 0;
   margin-inline-start: var(--page-edge);
 }
@@ -123,11 +131,11 @@
 .front-print .spotlight-entry h3 { font-size: clamp(1.7rem, 3.6vw, 2.8rem); }
 
 @media (max-width: 44rem) {
-  .print-sheet { inset-inline-start: 51%; width: min(96vw, 66svh); }
+  .print-sheet { inset-inline-start: 50%; width: min(91vw, 62svh); }
   .print-content { width: auto; margin-inline: var(--page-edge); }
-  .print-index { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; width: 100%; }
+  .print-index { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem .75rem; width: 100%; font-size: .8rem; }
   .print-index a:first-child { border-top: 0; }
-  .print-index a::after { margin-inline-start: .75rem; }
+  .print-index a::after { content: none; }
   .front-print .introduction,
   .front-print .spotlight { margin-block-start: 23svh; }
 }
